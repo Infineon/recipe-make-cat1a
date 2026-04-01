@@ -7,8 +7,8 @@
 #
 ################################################################################
 # \copyright
-# (c) 2018-2025, Cypress Semiconductor Corporation (an Infineon company)
-# or an affiliate of Cypress Semiconductor Corporation. All rights reserved.
+# Copyright (c) 2018-2026, Infineon Technologies AG, or an affiliate of
+# Infineon Technologies AG. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
@@ -29,6 +29,10 @@ $(info Processing $(lastword $(MAKEFILE_LIST)))
 endif
 
 include $(MTB_TOOLS__RECIPE_DIR)/make/recipe/recipe_common.mk
+
+ifneq (,$(_MTB_RECIPE__IS_SECURE_DEVICE))
+recipe_postbuild: cpy_recipe_trg
+endif
 
 # Aclang arguments must match the symbols in the PDL makefile
 _MTB_RECIPE__ACLANG_POSTBUILD=\

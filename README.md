@@ -1,8 +1,8 @@
-# PSOC™ 6 GNU make Build System
+# PSOC™ 6 and XMC5000 GNU make Build System
 
 ## Overview
 
-This repo provides the build recipe make files and scripts for building and programming PSOC™ 6 applications. Builds can be run either through a command-line interface (CLI) or through a supported IDE such as Eclipse or VS Code.
+This repo provides the build recipe make files and scripts for building and programming PSOC™ 6 and XMC5000 applications. Builds can be run either through a command-line interface (CLI) or through a supported IDE such as Eclipse or VS Code.
 
 ## Prerequisite
 
@@ -19,4 +19,4 @@ To list the build options, run the "help" target by typing "make help" in CLI. F
 * [ModusToolbox](https://www.infineon.com/cms/en/design-support/tools/sdk/modustoolbox-software)
 
 ---
-(c) 2019-2025, Cypress Semiconductor Corporation (an Infineon company) or an affiliate of Cypress Semiconductor Corporation. All rights reserved.
+Copyright (c) 2019-2026, Infineon Technologies AG, or an affiliate of Infineon Technologies AG. All rights reserved.

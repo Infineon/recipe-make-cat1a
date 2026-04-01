@@ -54,7 +54,7 @@
                 "-enable-pretty-printing",
                 "set remotetimeout 25",
                 "monitor reset init",
-                // Comment this next lines out if you don't want to reload program
+                // Comment out this line to disable program reload
                 "monitor flash write_image erase {&&_MTB_RECIPE__HEX_FILE_APPLICATION&&}",
                 "monitor reset init",
                 "monitor &&_MTB_RECIPE__OPENOCD_MONITOR_CMDS_NAME&& reset_halt sysresetreq"//PSoC6 Only//

@@ -1,8 +1,8 @@
-# PSOC™ 6 GNU make Build System Release Notes
-This repo provides the build recipe make files and scripts for building and programming PSOC™ 6 applications. Builds can be run either through a command-line interface (CLI) or through a supported IDE such as Eclipse or VS Code.
+# PSOC™ 6 and XMC5000 GNU make Build System Release Notes
+This repo provides the build recipe make files and scripts for building and programming PSOC™ 6 and XMC5000 applications. Builds can be run either through a command-line interface (CLI) or through a supported IDE such as Eclipse or VS Code.
 
 ### What's Included?
-This release of the PSOC™ 6 GNU make build recipe includes complete support for building, programming, and debugging PSOC™ 6 application projects. It is expected that a code example contains a top level make file for itself and references a Board Support Package (BSP) that defines specific items, like the PSOC™ 6 part, for the target board. Supported functionality includes the following:
+This release of the PSOC™ 6 and XMC5000 GNU make build recipe includes complete support for building, programming, and debugging PSOC™ 6 and XMC5000 application projects. It is expected that a code example contains a top level make file for itself and references a Board Support Package (BSP) that defines specific items, like the PSOC™ 6 or XMC5000 part, for the target board. Supported functionality includes the following:
 
 * Supported operations:
     * Build
@@ -13,9 +13,15 @@ This release of the PSOC™ 6 GNU make build recipe includes complete support fo
     * GCC
     * IAR
     * ARM Compiler 6
-    * LLVM Embedded Toolchain for Arm (Experimental)
+    * LLVM Embedded Toolchain for Arm
 
 ### What Changed?
+#### v2.7.0
+* Added support for XMC5000 MCUs
+* Changed default floating-point setting to VFP_SELECT=hardfp for IAR Embedded Workbench exports.
+* Enhanced project export for uVision and IAR Embedded Workbench with improved configuration handling.
+* Improved memory utilization reporting.
+
 #### v2.6.0
 * Fixed inability to Attach to PSOC6 MCU running FreeRTOS application due to 'Cannot execute this command without a live selected thread'
 
@@ -134,16 +140,16 @@ This version of the PSOC™ 6 build system was validated for compatibility with 
 
 | Software and Tools                        | Version |
 | :---                                      | :----:  |
-| ModusToolbox Software Environment         | 3.5     |
-| GCC Compiler                              | 11.3    |
-| IAR Compiler                              | 9.3     |
-| ARM Compiler                              | 6.16    |
+| ModusToolbox™ Software Environment        | 3.7     |
+| GCC Compiler                              | 14.2.1  |
+| IAR Compiler                              | 9.70.1  |
+| ARM Compiler                              | 6.22    |
 
-Minimum required ModusToolbox Software Environment: v3.4
+Minimum required ModusToolbox™ Software Environment: v3.4
 
 ### More information
 * [Infineon GitHub](https://github.com/Infineon)
 * [ModusToolbox](https://www.infineon.com/cms/en/design-support/tools/sdk/modustoolbox-software)
 
 ---
-(c) 2019-2025, Cypress Semiconductor Corporation (an Infineon company) or an affiliate of Cypress Semiconductor Corporation. All rights reserved.
+Copyright (c) 2019-2026, Infineon Technologies AG, or an affiliate of Infineon Technologies AG. All rights reserved.

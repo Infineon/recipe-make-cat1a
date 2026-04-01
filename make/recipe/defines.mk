@@ -6,8 +6,8 @@
 #
 ################################################################################
 # \copyright
-# (c) 2018-2025, Cypress Semiconductor Corporation (an Infineon company)
-# or an affiliate of Cypress Semiconductor Corporation. All rights reserved.
+# Copyright (c) 2018-2026, Infineon Technologies AG, or an affiliate of
+# Infineon Technologies AG. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
@@ -36,10 +36,10 @@ include $(MTB_TOOLS__RECIPE_DIR)/make/recipe/defines_common.mk
 _MTB_RECIPE__PROGRAM_INTERFACE_SUPPORTED:=KitProg3 JLink
 _MTB_RECIPE__DEFAULT_PROGRAM_INTERFACE:=KitProg3
 #
-# Compactibility interface for this recipe make
+# Compatibility interface for this recipe make
 #
 MTB_RECIPE__INTERFACE_VERSION:=2
-MTB_RECIPE__EXPORT_INTERFACES:=1 2 3 4
+MTB_RECIPE__EXPORT_INTERFACES:=1 2 3 4 5
 
 MTB_RECIPE__NINJA_SUPPORT:=1 2
 
@@ -61,8 +61,15 @@ ifeq ($(MTB_TYPE),PROJECT)
 _MTB_RECIPE__IS_MULTI_CORE_APPLICATION:=true
 endif
 
-ifneq (,$(findstring TVIIBE,$(_MTB_RECIPE__DEVICE_DIE)))
+# Supported XMC platforms:
+_MTB_RECIPE__SUPPORTED_XMC_PLATFORMS=XMC5100 XMC5200 XMC5300
+
+ifneq (,$(filter $(_MTB_RECIPE__SUPPORTED_XMC_PLATFORMS),$(MTB_CORE__FULL_COMPONENT_LIST)))
+_MTB_RECIPE__IS_XMC5000_DEVICE:=true
+else ifeq ($(filter TVIIBE% TVIICE%,$(_MTB_RECIPE__DEVICE_DIE)),$(_MTB_RECIPE__DEVICE_DIE))
 _MTB_RECIPE__IS_TVII_DEVICE:=true
+else
+_MTB_RECIPE__IS_PSOC6_DEVICE:=true
 endif
 
 #
@@ -131,19 +138,16 @@ CY_OPENOCD_SHELL_TIMEOUT_ECLIPSE:=$(CY_OPENOCD_SHELL_TIMEOUT_CMD)&\#13;&\#10;
 _MTB_RECIPE__MULTICORE_SECOND_CONFIG_ECLIPSE=Add CM0+ to CM4
 _MTB_RECIPE__MULTICORE_SECOND_CONFIG_VSCODE=CM0+
 else # ifneq (,$(_MTB_RECIPE__IS_SECURE_DEVICE))
-_MTB_RECIPE__OPENOCD_RUN_RESTART_CMD_DEBUG_ECLIPSE:=mon reset $(_MTB_RECIPE__OPENOCD_SECOND_RESET_TYPE)&\#13;&\#10;mon psoc6 reset_halt sysresetreq&\#13;&\#10;flushregs&\#13;&\#10;mon gdb_sync&\#13;&\#10;thread apply all stepi&\#13;&\#10;tbreak main&\#13;&\#10;thread apply all continue
+_MTB_RECIPE__OPENOCD_RUN_RESTART_CMD_DEBUG_ECLIPSE=mon reset $(_MTB_RECIPE__OPENOCD_SECOND_RESET_TYPE)&\#13;&\#10;mon $(_MTB_RECIPE__OPENOCD_MONITOR_CMDS_NAME) reset_halt sysresetreq&\#13;&\#10;flushregs&\#13;&\#10;mon gdb_sync&\#13;&\#10;thread apply all stepi&\#13;&\#10;tbreak main&\#13;&\#10;thread apply all continue
 _MTB_RECIPE__OPENOCD_RUN_RESTART_CMD_ATTACH_ECLIPSE:=flushregs&\#13;&\#10;mon gdb_sync&\#13;&\#10;thread apply all stepi
 _MTB_RECIPE__MULTICORE_SECOND_CONFIG_ECLIPSE=Add CM4 to CM0+
 _MTB_RECIPE__MULTICORE_SECOND_CONFIG_VSCODE=CM4
 _MTB_RECIPE__OPENOCD_DO_CONTINUE=false
 _MTB_RECIPE__OPENOCD_SET_STOP_AT=false
-ifneq (,$(_MTB_RECIPE__IS_TVII_DEVICE))
-_MTB_RECIPE__OPENOCD_RUN_RESTART_CMD_DEBUG_ECLIPSE:=mon reset $(_MTB_RECIPE__OPENOCD_SECOND_RESET_TYPE)&\#13;&\#10;mon traveo2 reset_halt sysresetreq&\#13;&\#10;flushregs&\#13;&\#10;mon gdb_sync&\#13;&\#10;thread apply all stepi&\#13;&\#10;tbreak main&\#13;&\#10;thread apply all continue
-endif
 endif
 
 #
-# Architecure specifics
+# Architecture specifics
 #
 _MTB_RECIPE__OPENOCD_MONITOR_CMDS_NAME:=psoc6
 _MTB_RECIPE__MCU_NAME:=PSoC6
@@ -162,6 +166,8 @@ endif
 else ifneq (,$(_MTB_RECIPE__IS_TVII_DEVICE))
 
 _MTB_RECIPE__MCU_NAME:=TRAVEO T2G
+_MTB_RECIPE__OPENOCD_MONITOR_CMDS_NAME:=traveo2
+
 _MTB_RECIPE__FLASH_VAR:=$(DEVICE)
 _MTB_RECIPE__NO_QSPI:=1
 _MTB_RECIPE__JLINK_SECT:=
@@ -172,7 +178,22 @@ _MTB_RECIPE__JLINKSCRIPT_ATTACH_CORE:=_M4
 ifeq ($(MTB_RECIPE__CORE),CM0P)
 _MTB_RECIPE__JLINKSCRIPT_ATTACH_CORE=_M0
 endif
-_MTB_RECIPE__OPENOCD_MONITOR_CMDS_NAME:=traveo2
+
+else ifneq (,$(_MTB_RECIPE__IS_XMC5000_DEVICE))
+
+_MTB_RECIPE__MCU_NAME=$(filter $(_MTB_RECIPE__SUPPORTED_XMC_PLATFORMS),$(MTB_CORE__FULL_COMPONENT_LIST))
+_MTB_RECIPE__OPENOCD_MONITOR_CMDS_NAME:=xmc5xxx
+
+_MTB_RECIPE__FLASH_VAR:=$(DEVICE)
+_MTB_RECIPE__NO_QSPI:=1
+_MTB_RECIPE__JLINK_SECT:=
+_MTB_RECIPE__JLINK_DEBUG_SUFFIX:=
+_MTB_RECIPE__JLINKSCRIPT_TM_POST_FIX:=
+_MTB_RECIPE__JLINKSCRIPT_PROGRAM_CORE:=_M0
+_MTB_RECIPE__JLINKSCRIPT_ATTACH_CORE:=_M4
+ifeq ($(MTB_RECIPE__CORE),CM0P)
+_MTB_RECIPE__JLINKSCRIPT_ATTACH_CORE=_M0
+endif
 
 else #(,$(_MTB_RECIPE__IS_SECURE_DEVICE))
 
@@ -256,7 +277,9 @@ else
 _MTB_RECIPE__OPENOCD_DEVICE_CFG=infineon/cy8cxx4.cfg
 endif
 
-else ifeq (TVIIBE1M,$(_MTB_RECIPE__DEVICE_DIE))
+else ifeq (true,$(_MTB_RECIPE__IS_TVII_DEVICE))
+
+ifeq (TVIIBE1M,$(_MTB_RECIPE__DEVICE_DIE))
 _MTB_RECIPE__OPENOCD_DEVICE_CFG=traveo2_1m_a0.cfg
 _MTB_RECIPE__OPENOCD_CHIP_NAME:=traveo2
 else ifeq (TVIIBE2M,$(_MTB_RECIPE__DEVICE_DIE))
@@ -265,6 +288,23 @@ _MTB_RECIPE__OPENOCD_CHIP_NAME:=traveo2
 else ifeq (TVIIBE4M,$(_MTB_RECIPE__DEVICE_DIE))
 _MTB_RECIPE__OPENOCD_DEVICE_CFG=traveo2_be_4m.cfg
 _MTB_RECIPE__OPENOCD_CHIP_NAME:=traveo2_be_4m
+else ifeq (TVIICE4M,$(_MTB_RECIPE__DEVICE_DIE))
+_MTB_RECIPE__OPENOCD_DEVICE_CFG=infineon/cyt2cl.cfg
+_MTB_RECIPE__OPENOCD_CHIP_NAME:=traveo2_ce_4m
+endif
+
+else ifeq (true,$(_MTB_RECIPE__IS_XMC5000_DEVICE))
+
+ifeq (XMC5100,$(_MTB_RECIPE__MCU_NAME))
+_MTB_RECIPE__OPENOCD_DEVICE_CFG=infineon/xmc5100.cfg
+_MTB_RECIPE__OPENOCD_CHIP_NAME:=xmc5100
+else ifeq (XMC5200,$(_MTB_RECIPE__MCU_NAME))
+_MTB_RECIPE__OPENOCD_DEVICE_CFG=infineon/xmc5200.cfg
+_MTB_RECIPE__OPENOCD_CHIP_NAME:=xmc5200
+else ifeq (XMC5300,$(_MTB_RECIPE__MCU_NAME))
+_MTB_RECIPE__OPENOCD_DEVICE_CFG=infineon/xmc5300.cfg
+_MTB_RECIPE__OPENOCD_CHIP_NAME:=xmc5300
+endif
 
 else
 $(call mtb__error,Incorrect part number $(DEVICE). Check DEVICE variable.)
