@@ -34,6 +34,9 @@ MTB_RECIPE__IDE_SUPPORTED:=eclipse vscode uvision5 ewarm8
 
 _MTB_RECIPE__IDE_EXPORT_INTERFACE_VERSION=interface_version_4
 _MTB_RECIPE__IDE_RECIPE_DIR:=$(MTB_TOOLS__RECIPE_DIR)/make/recipe/$(_MTB_RECIPE__IDE_EXPORT_INTERFACE_VERSION)
+ifeq ($(_MTB_RECIPE__PROGRAM_INTERFACE_SUBDIR),KitProg3)
+_MTB_RECIPE__HIDE_ADVANCED_PROGRAM:=false
+endif
 include $(_MTB_RECIPE__IDE_RECIPE_DIR)/recipe_ide_common.mk
 
 ##############################################
@@ -46,8 +49,15 @@ _MTB_RECIPE__IDE_TEXT_DATA_FILE=$(MTB_TOOLS__OUTPUT_CONFIG_DIR)/recipe_ide_text_
 # Eclipe
 ##############################################
 _MTB_RECIPE__ECLIPSE_TEMPLATE_META_DATA_FILE:=$(MTB_TOOLS__OUTPUT_CONFIG_DIR)/recipe_eclipse_template_meta_data.txt
-eclipse_generate: recipe_eclipse_text_replacement_data_file recipe_eclipse_meta_data_file
-eclipse_generate: MTB_CORE__EXPORT_CMDLINE += -textdata $(_MTB_RECIPE__IDE_TEXT_DATA_FILE) -metadata $(_MTB_RECIPE__ECLIPSE_TEMPLATE_META_DATA_FILE)
+_MTB_RECIPE__ECLIPSE_TEMPLATE_REGEX_DATA_FILE:=$(MTB_TOOLS__OUTPUT_CONFIG_DIR)/recipe_eclipse_template_regex_data.txt
+
+eclipse_generate: recipe_eclipse_text_replacement_data_file recipe_eclipse_meta_data_file recipe_eclipse_regex_replacement_data_file
+eclipse_generate: MTB_CORE__EXPORT_CMDLINE += -textdata $(_MTB_RECIPE__IDE_TEXT_DATA_FILE) -metadata $(_MTB_RECIPE__ECLIPSE_TEMPLATE_META_DATA_FILE) -textregexdata $(_MTB_RECIPE__ECLIPSE_TEMPLATE_REGEX_DATA_FILE)
+
+recipe_eclipse_regex_replacement_data_file:
+	$(call mtb__file_write,$(_MTB_RECIPE__ECLIPSE_TEMPLATE_REGEX_DATA_FILE),^.*//triple-core only//.*$$=)
+	$(call mtb__file_append,$(_MTB_RECIPE__ECLIPSE_TEMPLATE_REGEX_DATA_FILE),^.*//quad-core only//.*$$=)
+	$(call mtb__file_append,$(_MTB_RECIPE__ECLIPSE_TEMPLATE_REGEX_DATA_FILE),^.*//penta-core only//.*$$=)
 
 recipe_eclipse_text_replacement_data_file:
 	$(call mtb__file_write,$(_MTB_RECIPE__IDE_TEXT_DATA_FILE),&&_MTB_RECIPE__OPENOCD_SECOND_RESET&&=$(_MTB_RECIPE__OPENOCD_SECOND_RESET_TYPE))
@@ -69,15 +79,14 @@ recipe_eclipse_text_replacement_data_file:
 	$(call mtb__file_append,$(_MTB_RECIPE__IDE_TEXT_DATA_FILE),&&_MTB_RECIPE__QSPI_CFG_PATH&&=$(_MTB_RECIPE__OPENOCD_QSPI_CFG_PATH_WITH_FLAG))
 	$(call mtb__file_append,$(_MTB_RECIPE__IDE_TEXT_DATA_FILE),&&_MTB_RECIPE__QSPI_CFG_PATH_APPLICATION&&=$(_MTB_RECIPE__OPENOCD_QSPI_CFG_PATH_APPLICATION_WITH_FLAG))
 ifneq (,$(_MTB_RECIPE__IS_SECURE_DEVICE))
-	$(call mtb__file_append,$(_MTB_RECIPE__IDE_TEXT_DATA_FILE),&&_MTB_RECIPE__PRJ_1_NAME&&=$(lastword $(MTB_APPLICATION_SUBPROJECTS)))
-	$(call mtb__file_append,$(_MTB_RECIPE__IDE_TEXT_DATA_FILE),&&_MTB_RECIPE__PRJ_2_NAME&&=$(firstword $(MTB_APPLICATION_SUBPROJECTS)))
+	$(call mtb__file_append,$(_MTB_RECIPE__IDE_TEXT_DATA_FILE),&&_MTB_RECIPE__FIRST_APP_NAME&&=$(lastword $(MTB_APPLICATION_SUBPROJECTS)))
+	$(call mtb__file_append,$(_MTB_RECIPE__IDE_TEXT_DATA_FILE),&&_MTB_RECIPE__SECOND_APP_NAME&&=$(firstword $(MTB_APPLICATION_SUBPROJECTS)))
 else
-	$(call mtb__file_append,$(_MTB_RECIPE__IDE_TEXT_DATA_FILE),&&_MTB_RECIPE__PRJ_1_NAME&&=$(firstword $(MTB_APPLICATION_SUBPROJECTS)))
-	$(call mtb__file_append,$(_MTB_RECIPE__IDE_TEXT_DATA_FILE),&&_MTB_RECIPE__PRJ_2_NAME&&=$(lastword $(MTB_APPLICATION_SUBPROJECTS)))
+	$(call mtb__file_append,$(_MTB_RECIPE__IDE_TEXT_DATA_FILE),&&_MTB_RECIPE__FIRST_APP_NAME&&=$(firstword $(MTB_APPLICATION_SUBPROJECTS)))
+	$(call mtb__file_append,$(_MTB_RECIPE__IDE_TEXT_DATA_FILE),&&_MTB_RECIPE__SECOND_APP_NAME&&=$(lastword $(MTB_APPLICATION_SUBPROJECTS)))
 endif
 	$(call mtb__file_append,$(_MTB_RECIPE__IDE_TEXT_DATA_FILE),&&_MTB_RECIPE__OPENOCD_CM0_RTOS_CONFIG&&=$(_MTB_RECIPE__OPENOCD_CM0_RTOS_CONFIG))
 	$(call mtb__file_append,$(_MTB_RECIPE__IDE_TEXT_DATA_FILE),&&_MTB_RECIPE__OPENOCD_CM4_RTOS_CONFIG&&=$(_MTB_RECIPE__OPENOCD_CM4_RTOS_CONFIG))
-	$(call mtb__file_append,$(_MTB_RECIPE__IDE_TEXT_DATA_FILE),&&_MTB_RECIPE__MULTICORE_SECOND_CONFIG_ECLIPSE&&=$(_MTB_RECIPE__MULTICORE_SECOND_CONFIG_ECLIPSE))
 ifneq (,$(findstring CY_ENABLE_XIP_PROGRAM, $(DEFINES)))
 	$(call mtb__file_append,$(_MTB_RECIPE__IDE_TEXT_DATA_FILE),&&_MTB_RECIPE__PGMGUI_QSPI_ENABLE&&=on)
 else
@@ -91,7 +100,9 @@ recipe_eclipse_meta_data_file:
 ifneq (,$(_MTB_RECIPE__IS_MULTI_CORE_APPLICATION))
 	$(call mtb__file_append,$(_MTB_RECIPE__ECLIPSE_TEMPLATE_META_DATA_FILE),APPLICATION_UUID=&&APPLICATION_UUID&&)
 ifneq (,$(_MTB_RECIPE__IS_FIRST_PRJ))
+# Advanced KitProg3 programming
 	$(call mtb__file_append,$(_MTB_RECIPE__ECLIPSE_TEMPLATE_META_DATA_FILE),TEMPLATE_REPLACE=$(_MTB_RECIPE__IDE_TEMPLATE_DIR)/eclipse/Application/$(_MTB_RECIPE__PROGRAM_INTERFACE_SUBDIR)=../.mtbLaunchConfigs)
+	$(call mtb__file_append,$(_MTB_RECIPE__ECLIPSE_TEMPLATE_META_DATA_FILE),TEMPLATE_REPLACE=$(_MTB_RECIPE__IDE_RECIPE_DIR)/App/flash/$(_MTB_RECIPE__PROGRAM_INTERFACE_SUBDIR)/multicore=../.mtbLaunchConfigs)
 	$(call mtb__file_append,$(_MTB_RECIPE__ECLIPSE_TEMPLATE_META_DATA_FILE),TEMPLATE_REPLACE=$(_MTB_RECIPE__IDE_RECIPE_DIR)/App/internal=../.mtbLaunchConfigs)
 	$(call mtb__file_append,$(_MTB_RECIPE__ECLIPSE_TEMPLATE_META_DATA_FILE),UPDATE_APPLICATION_PREF_FILE=1)
 else
@@ -103,16 +114,24 @@ else
 	$(call mtb__file_append,$(_MTB_RECIPE__ECLIPSE_TEMPLATE_META_DATA_FILE),TEMPLATE_REPLACE=$(_MTB_RECIPE__IDE_TEMPLATE_DIR)/eclipse/$(MTB_RECIPE__CORE)/$(_MTB_RECIPE__PROGRAM_INTERFACE_SUBDIR)/multi_core_secure=.mtbLaunchConfigs)
 endif
 else #(,$(_MTB_RECIPE__IS_MULTI_CORE_APPLICATION))
-	$(call mtb__file_append,$(_MTB_RECIPE__ECLIPSE_TEMPLATE_META_DATA_FILE),TEMPLATE_REPLACE=$(_MTB_RECIPE__IDE_TEMPLATE_DIR)/eclipse/$(MTB_RECIPE__CORE)/$(_MTB_RECIPE__PROGRAM_INTERFACE_SUBDIR)/single_core=.mtbLaunchConfigs)
 	$(call mtb__file_append,$(_MTB_RECIPE__ECLIPSE_TEMPLATE_META_DATA_FILE),TEMPLATE_REPLACE=$(_MTB_RECIPE__IDE_RECIPE_DIR)/Proj/single/internal=.mtbLaunchConfigs)
 endif #(,$(_MTB_RECIPE__IS_MULTI_CORE_APPLICATION))
-	$(call mtb__file_append,$(_MTB_RECIPE__ECLIPSE_TEMPLATE_META_DATA_FILE),TEMPLATE_REPLACE=$(_MTB_RECIPE__IDE_TEMPLATE_DIR)/eclipse/$(MTB_RECIPE__CORE)/$(_MTB_RECIPE__PROGRAM_INTERFACE_SUBDIR)/any_core=.mtbLaunchConfigs)
+ifeq ($(MTB_COMBINE_SIGN_$(_MTB_RECIPE__IDE_PRJ_DIR_NAME)_HEX_FILES),)
+ifneq (,$(_MTB_RECIPE__IS_MULTI_CORE_APPLICATION))
+ifeq ($(MTB_RECIPE__CORE),CM4)
+ifeq ($(_MTB_RECIPE__PROGRAM_INTERFACE_SUBDIR),KitProg3)
+	$(call mtb__file_append,$(_MTB_RECIPE__ECLIPSE_TEMPLATE_META_DATA_FILE),TEMPLATE_REPLACE=$(_MTB_RECIPE__IDE_RECIPE_DIR)/Proj/flash/$(_MTB_RECIPE__PROGRAM_INTERFACE_SUBDIR)/multicore/Add $(_MTB_RECIPE__PROGRAM_INTERFACE_LAUNCH_SUFFIX).launch=.mtbLaunchConfigs/$(_MTB_RECIPE__ECLIPSE_PROJECT_NAME) $(_MTB_RECIPE__ECLIPSE_OPENOCD_DEBUG_MULTICORE_SECOND_CONFIG_NAME) $(_MTB_RECIPE__PROGRAM_INTERFACE_LAUNCH_SUFFIX).launch)
+endif
+endif
+endif
+	$(call mtb__file_append,$(_MTB_RECIPE__ECLIPSE_TEMPLATE_META_DATA_FILE),TEMPLATE_REPLACE=$(_MTB_RECIPE__IDE_RECIPE_DIR)/Proj/flash/$(_MTB_RECIPE__PROGRAM_INTERFACE_SUBDIR)/any=.mtbLaunchConfigs)
 	$(call mtb__file_append,$(_MTB_RECIPE__ECLIPSE_TEMPLATE_META_DATA_FILE),TEMPLATE_REPLACE=$(_MTB_RECIPE__IDE_RECIPE_DIR)/Proj/any=.mtbLaunchConfigs)
+endif
 ifeq ($(_MTB_RECIPE__PROGRAM_INTERFACE_SUBDIR),KitProg3)
 	$(call mtb__file_append,$(_MTB_RECIPE__ECLIPSE_TEMPLATE_META_DATA_FILE),TEMPLATE_REPLACE=$(_MTB_RECIPE__IDE_TEMPLATE_DIR)/eclipse/$(MTB_RECIPE__CORE)/KitProg3/advanced=.mtbLaunchConfigs)
 endif
 
-.PHONY: recipe_eclipse_text_replacement_data_file recipe_eclipse_meta_data_file
+.PHONY: recipe_eclipse_text_replacement_data_file recipe_eclipse_meta_data_file recipe_eclipse_regex_replacement_data_file
 
 ##############################################
 # VSCode
@@ -214,6 +233,22 @@ else
 _MTB_RECIPE__CMSIS_PNAME:=
 endif
 
+# Program.ini file
+_MTB_RECIPE__PROGRAM_INI_FILE:=$(MTB_TOOLS__PRJ_DIR)/program.ini
+
+ifneq (,$(_MTB_RECIPE__IS_SECURE_DEVICE))
+uvision5: recipe_uvision_program_ini_file
+recipe_uvision_program_ini_file:
+	$(call mtb__file_write,$(_MTB_RECIPE__PROGRAM_INI_FILE),LOAD $$L\..\build\$(TARGET)\Debug\$(APPNAME).hex)
+else ifneq (,$(_MTB_RECIPE__IS_MULTI_CORE_APPLICATION))
+ifeq ($(MTB_RECIPE__CORE),CM0P)
+uvision5: recipe_uvision_program_ini_file
+recipe_uvision_program_ini_file:
+	$(call mtb__file_write,$(_MTB_RECIPE__PROGRAM_INI_FILE),LOAD ..\proj_cm4\proj_cm4_Objects\proj_cm4.axf)
+endif # ifeq ($(MTB_RECIPE__CORE),CM0P)
+endif # ifneq (,$(_MTB_RECIPE__IS_SECURE_DEVICE))
+
+# uVision build data file
 _MTB_RECIPE__UVISION_BUILD_DATA_FILE:=$(MTB_TOOLS__OUTPUT_CONFIG_DIR)/recipe_ide_build_data.txt
 
 uvision5: MTB_CORE__EXPORT_CMDLINE += -build_data $(_MTB_RECIPE__UVISION_BUILD_DATA_FILE)
@@ -227,6 +262,7 @@ endif
 
 .PHONY: recipe_uvision_build_data_file
 
+# UVision DFP data file
 _MTB_RECIPE__UVISION_DFP_DATA_FILE:=$(MTB_TOOLS__OUTPUT_CONFIG_DIR)/recipe_ide_dfp_data.txt
 
 uvision5: recipe_uvision_dfp_data_file
@@ -238,18 +274,24 @@ recipe_uvision_dfp_data_file:
 	$(call mtb__file_append,$(_MTB_RECIPE__UVISION_DFP_DATA_FILE),VENDOR_NAME=$(_MTB_RECIPE__CMSIS_VENDOR_NAME))
 	$(call mtb__file_append,$(_MTB_RECIPE__UVISION_DFP_DATA_FILE),VENDOR_ID=$(_MTB_RECIPE__CMSIS_VENDOR_ID))
 	$(call mtb__file_append,$(_MTB_RECIPE__UVISION_DFP_DATA_FILE),PNAME=$(_MTB_RECIPE__CMSIS_PNAME))
-.PHONY: recipe_uvision_dfp_data_file
+.PHONY: recipe_uvision_program_ini_file recipe_uvision_dfp_data_file
 
 ##############################################
 # EW
 ##############################################
+ifeq (true,$(_MTB_RECIPE__TVII_DEVICE))
+_MTB_RECIPE__IAR_CORE_PREFIX:=_
+else
+_MTB_RECIPE__IAR_CORE_PREFIX:=
+endif
+
 ifeq ($(MTB_RECIPE__CORE),CM4)
-ifneq (,$(_MTB_RECIPE__IS_MULTI_CORE_DEVICE))
-_MTB_RECIPE__IAR_CORE_SUFFIX=M4
+ifneq (,$(filter true,$(_MTB_RECIPE__TVII_DEVICE) $(_MTB_RECIPE__IS_MULTI_CORE_DEVICE)))
+_MTB_RECIPE__IAR_CORE_SUFFIX=$(_MTB_RECIPE__IAR_CORE_PREFIX)M4
 endif
 endif
 ifeq ($(MTB_RECIPE__CORE),CM0P)
-_MTB_RECIPE__IAR_CORE_SUFFIX=M0+
+_MTB_RECIPE__IAR_CORE_SUFFIX=$(_MTB_RECIPE__IAR_CORE_PREFIX)M0+
 endif
 
 _MTB_RECIPE__EWARM_BUILD_DATA_FILE:=$(MTB_TOOLS__OUTPUT_CONFIG_DIR)/recipe_ide_build_data.txt
@@ -277,9 +319,19 @@ eclipse_generate: recipe_eclipse_combine_sign_meta
 
 recipe_eclipse_combine_sign_meta:
 	$(call mtb__file_write,$(_MTB_RECIPE__ECLIPSE_COMBINE_SIGN_META_DATA_FILE))
-ifneq ($(wildcard $(_MTB_RECIPE__IDE_TEMPLATE_DIR)/eclipse/$(MTB_RECIPE__CORE)/$(_MTB_RECIPE__PROGRAM_INTERFACE_SUBDIR)/combine_sign/Debug.launch),)
-	$(call mtb__file_append,$(_MTB_RECIPE__ECLIPSE_COMBINE_SIGN_META_DATA_FILE),TEMPLATE_REPLACE=$(_MTB_RECIPE__IDE_TEMPLATE_DIR)/eclipse/$(MTB_RECIPE__CORE)/$(_MTB_RECIPE__PROGRAM_INTERFACE_SUBDIR)/combine_sign/Debug.launch=$(_MTB_RECIPE__ECLIPSE_CS_DST_BASE_NAME) Debug $(_MTB_RECIPE__PROGRAM_INTERFACE_LAUNCH_SUFFIX).launch)
-	$(call mtb__file_append,$(_MTB_RECIPE__ECLIPSE_COMBINE_SIGN_META_DATA_FILE),TEMPLATE_REPEAT=$(_MTB_RECIPE__ECLIPSE_CS_DST_BASE_NAME) Debug $(_MTB_RECIPE__PROGRAM_INTERFACE_LAUNCH_SUFFIX).launch=$(MTB_COMBINE_SIGN_$(_MTB_RECIPE__IDE_PRJ_DIR_NAME)_HEX_FILES))
+	$(call mtb__file_append,$(_MTB_RECIPE__ECLIPSE_COMBINE_SIGN_META_DATA_FILE),TEMPLATE_REPLACE=$(_MTB_RECIPE__IDE_RECIPE_DIR)/Proj/flash/$(_MTB_RECIPE__PROGRAM_INTERFACE_SUBDIR)/combine_sign/Debug.launch=$(_MTB_RECIPE__ECLIPSE_CS_DST_BASE_NAME) Debug $(_MTB_RECIPE__PROGRAM_INTERFACE_LAUNCH_SUFFIX).launch)
+	$(call mtb__file_append,$(_MTB_RECIPE__ECLIPSE_COMBINE_SIGN_META_DATA_FILE),TEMPLATE_REPLACE=$(_MTB_RECIPE__IDE_RECIPE_DIR)/Proj/flash/$(_MTB_RECIPE__PROGRAM_INTERFACE_SUBDIR)/combine_sign/Attach.launch=$(_MTB_RECIPE__ECLIPSE_CS_DST_BASE_NAME) Attach $(_MTB_RECIPE__PROGRAM_INTERFACE_LAUNCH_SUFFIX).launch)
+	$(call mtb__file_append,$(_MTB_RECIPE__ECLIPSE_COMBINE_SIGN_META_DATA_FILE),TEMPLATE_REPLACE=$(_MTB_RECIPE__IDE_RECIPE_DIR)/Proj/combine_sign/Program.launch=$(_MTB_RECIPE__ECLIPSE_CS_DST_BASE_NAME) Program.launch)
+ifeq ($(_MTB_RECIPE__PROGRAM_INTERFACE_SUBDIR),KitProg3)
+ifneq (,$(_MTB_RECIPE__IS_MULTI_CORE_APPLICATION))
+ifeq ($(MTB_RECIPE__CORE),CM4)
+	$(call mtb__file_append,$(_MTB_RECIPE__ECLIPSE_COMBINE_SIGN_META_DATA_FILE),TEMPLATE_REPLACE=$(_MTB_RECIPE__IDE_RECIPE_DIR)/Proj/flash/$(_MTB_RECIPE__PROGRAM_INTERFACE_SUBDIR)/multicore/Add $(_MTB_RECIPE__PROGRAM_INTERFACE_LAUNCH_SUFFIX).launch=$(_MTB_RECIPE__ECLIPSE_CS_DST_BASE_NAME) $(_MTB_RECIPE__ECLIPSE_OPENOCD_DEBUG_MULTICORE_SECOND_CONFIG_NAME) $(_MTB_RECIPE__PROGRAM_INTERFACE_LAUNCH_SUFFIX).launch)
+	$(call mtb__file_append,$(_MTB_RECIPE__ECLIPSE_COMBINE_SIGN_META_DATA_FILE),TEMPLATE_REPEAT=$(_MTB_RECIPE__ECLIPSE_CS_DST_BASE_NAME) $(_MTB_RECIPE__MULTICORE_SECOND_CONFIG_ECLIPSE) $(_MTB_RECIPE__PROGRAM_INTERFACE_LAUNCH_SUFFIX).launch=$(MTB_COMBINE_SIGN_$(_MTB_RECIPE__IDE_PRJ_DIR_NAME)_HEX_FILES))
 endif
+endif
+endif
+	$(call mtb__file_append,$(_MTB_RECIPE__ECLIPSE_COMBINE_SIGN_META_DATA_FILE),TEMPLATE_REPEAT=$(_MTB_RECIPE__ECLIPSE_CS_DST_BASE_NAME) Debug $(_MTB_RECIPE__PROGRAM_INTERFACE_LAUNCH_SUFFIX).launch=$(MTB_COMBINE_SIGN_$(_MTB_RECIPE__IDE_PRJ_DIR_NAME)_HEX_FILES))
+	$(call mtb__file_append,$(_MTB_RECIPE__ECLIPSE_COMBINE_SIGN_META_DATA_FILE),TEMPLATE_REPEAT=$(_MTB_RECIPE__ECLIPSE_CS_DST_BASE_NAME) Attach $(_MTB_RECIPE__PROGRAM_INTERFACE_LAUNCH_SUFFIX).launch=$(MTB_COMBINE_SIGN_$(_MTB_RECIPE__IDE_PRJ_DIR_NAME)_HEX_FILES))
+	$(call mtb__file_append,$(_MTB_RECIPE__ECLIPSE_COMBINE_SIGN_META_DATA_FILE),TEMPLATE_REPEAT=$(_MTB_RECIPE__ECLIPSE_CS_DST_BASE_NAME) Program.launch=$(MTB_COMBINE_SIGN_$(_MTB_RECIPE__IDE_PRJ_DIR_NAME)_HEX_FILES))
 
 endif

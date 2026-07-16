@@ -71,3 +71,10 @@ _MTB_RECIPE__OPENOCD_DEBUG_ARGS=$(_MTB_RECIPE__OPENOCD_SCRIPTS) $(_MTB_RECIPE__O
 					"$(_MTB_RECIPE__OPENOCD_INTERFACE) $(_MTB_RECIPE__OPENOCD_PROBE_SERIAL) transport select $(_MTB_RECIPE__PROBE_INTERFACE); $(_MTB_RECIPE__OPENOCD_CM0_DISABLE_FLAG); $(_MTB_RECIPE__OPENOCD_TARGET) $(_MTB_RECIPE__OPENOCD_CUSTOM_COMMAND) $(_MTB_RECIPE__OPENOCD_DEBUG)"
 
 _MTB_RECIPE__JLINK_DEBUG_ARGS=-if $(_MTB_RECIPE__PROBE_INTERFACE) -device $(_MTB_RECIPE__JLINK_DEVICE_CFG_DEBUG) -endian little -speed auto -port 2331 -swoport 2332 -telnetport 2333 -vd -ir -localhostonly 1 -singlerun -strict -timeout 0 -nogui
+
+# Advanced KitProg3 Programming extra arguments
+ifneq (,$(findstring CY_ENABLE_XIP_PROGRAM,$(DEFINES)))
+_MTB_RECIPE__ADVANCED_PROGRAM_EXTRA_ARGS:=--qspi-enable=on --sflash-restrictions 1 --target-ap-opt "$(_MTB_RECIPE__OPENOCD_TARGET_AP)"
+else
+_MTB_RECIPE__ADVANCED_PROGRAM_EXTRA_ARGS:=--qspi-enable=off --sflash-restrictions 1 --target-ap-opt "$(_MTB_RECIPE__OPENOCD_TARGET_AP)"
+endif

@@ -98,13 +98,33 @@ ifneq (,$(_MTB_RECIPE__MEMCALC_PRJ_DEP))
 # In this context unless all project have been built at least once signing and combine can fail.
 # Still want to display memory report for the current project.
 sign_combine_check_inputs memcalc : application_memcalc
-application_memcalc : $(_MTB_RECIPE__TARG_FILE) | app
+application_memcalc : $(_MTB_RECIPE__TARG_DEPENDENCY_FILE) | app
 # Just building the current project with build_proj or in an IDE. In this case run memory report on the current project's elf file.
-_MTB_RECIPE__MEMREPORT_ELF_FILES:=$(_MTB_RECIPE__TARG_FILE) $(call mtb__path_normalize,$(MTB_IDE__TARG_FILE))
+ifneq (,$(MTB_IDE__TARG_FILE))
+_MTB_RECIPE__MEMREPORT_ELF_FILES:=$(call mtb__path_normalize,$(MTB_IDE__TARG_FILE))
+# Use the actual project directory name so multi-project IDE exports accumulate
+# memreport data even when CY_IDE_PRJNAME forces identical ELF basenames.
+_MTB_RECIPE__MEMREPORT_PROJECT_ELF_PAIRS:=$(_MTB_RECIPE__PROJECT_DIR_NAME)=$(call mtb__path_normalize,$(MTB_IDE__TARG_FILE))
+else
+ifeq (COMBINED,$(MTB_TYPE))
+_MTB_RECIPE__MEMREPORT_ELF_FILES:=$(_MTB_RECIPE__LAST_CONFIG_TARG_FILE)
+_MTB_RECIPE__MEMREPORT_PROJECT_ELF_PAIRS:=$(APPNAME)=$(_MTB_RECIPE__LAST_CONFIG_TARG_FILE)
+# Ensure the ELF copy to last_config/ completes before memreport reads it (parallel build safety).
+application_memcalc : $(_MTB_RECIPE__LAST_CONFIG_PROG_FILE)
+else
+_MTB_RECIPE__MEMREPORT_ELF_FILES:=$(_MTB_RECIPE__PRJ_HEX_DIR)/$(_MTB_RECIPE__PROJECT_DIR_NAME).$(MTB_RECIPE__SUFFIX_TARGET)
+_MTB_RECIPE__MEMREPORT_PROJECT_ELF_PAIRS:=$(_MTB_RECIPE__PROJECT_DIR_NAME)=$(_MTB_RECIPE__PRJ_HEX_DIR)/$(_MTB_RECIPE__PROJECT_DIR_NAME).$(MTB_RECIPE__SUFFIX_TARGET)
+# Ensure the ELF copy to project_hex/ completes before memreport reads it (parallel build safety).
+ifeq ($(_MTB_RECIPE__PROMOTE),true)
+application_memcalc : $(_MTB_RECIPE__COPIED_PROJECT_PROG_FILE)
+endif
+endif #ifneq (COMBINED,$(MTB_TYPE))
+endif #ifneq (,$(MTB_IDE__TARG_FILE))
 else #ifneq (,$(_MTB_RECIPE__MEMCALC_PRJ_DEP))
 # Building the application. In this case run memory report on the entire application.
 application_postbuild: application_memcalc
 _MTB_RECIPE__MEMREPORT_ELF_FILES:=$(foreach project,$(MTB_APPLICATION_SUBPROJECTS),$(_MTB_RECIPE__PRJ_HEX_DIR)/$(project).$(MTB_RECIPE__SUFFIX_TARGET))
+_MTB_RECIPE__MEMREPORT_PROJECT_ELF_PAIRS:=$(foreach project,$(MTB_APPLICATION_SUBPROJECTS),$(project)=$(_MTB_RECIPE__PRJ_HEX_DIR)/$(project).$(MTB_RECIPE__SUFFIX_TARGET))
 ifeq ($(COMBINE_SIGN_JSON),)
 application_memcalc: $(_MTB_RECIPE__APP_HEX_FILE)
 else
@@ -120,6 +140,12 @@ _MTB_RECIPE__MEMCALC_LEGACY_ARGS+=--legacy_memory FLASH,$(_MTB_RECIPE__START_FLA
 endif
 endif
 
+ifneq ($(filter 2,$(_MTB_RECIPE__MEMREPORT_VERSION)),)
+_MTB_RECIPE__MEMREPORT_ELF_ARGS=$(foreach p,$(_MTB_RECIPE__MEMREPORT_PROJECT_ELF_PAIRS),--project_elf "$(p)")
+else
+_MTB_RECIPE__MEMREPORT_ELF_ARGS=$(foreach f,$(_MTB_RECIPE__MEMREPORT_ELF_FILES),--elf "$(f)")
+endif
+
 application_memcalc:
 ifneq (,$(_MTB_RECIPE__MEMREPORT_ELF_FILES))
 # Check that all input ELF files exist; if any are missing, skip memory report but do not fail build
@@ -128,7 +154,7 @@ ifneq (,$(_MTB_RECIPE__MEMREPORT_ELF_FILES))
 		echo "NOTE: Skipping memory report; missing .elf artifact(s): $$missing_files. Some projects may be libraries that only emit .a artifacts."; \
 	else \
 		mkdir -p "$(_MTB_RECIPE__MEMREPORT_OUT_DIR)" || { echo "Error: failed to create memreport output dir: $(_MTB_RECIPE__MEMREPORT_OUT_DIR)"; exit 1; }; \
-		$(CY_TOOL_memory_report_EXE_ABS) --bsp_dir "$(SEARCH_TARGET_$(TARGET))" $(foreach f,$(_MTB_RECIPE__MEMREPORT_ELF_FILES),--elf "$(f)") --out_usage "$(_MTB_RECIPE__MEMREPORT_USAGE_OUT)" --out_json "$(_MTB_RECIPE__MEMREPORT_JSON_OUT)" $(_MTB_RECIPE__MEMCALC_LEGACY_ARGS); \
+		$(CY_TOOL_memory_report_EXE_ABS) --bsp_dir "$(SEARCH_TARGET_$(TARGET))" $(_MTB_RECIPE__MEMREPORT_ELF_ARGS) --out_usage "$(_MTB_RECIPE__MEMREPORT_USAGE_OUT)" --out_json "$(_MTB_RECIPE__MEMREPORT_JSON_OUT)" $(_MTB_RECIPE__MEMCALC_LEGACY_ARGS); \
 		LC_ALL=C sed -e 's/\xC2\xA0/ /g' "$(_MTB_RECIPE__MEMREPORT_USAGE_OUT)"; \
 	fi
 endif #ifneq (,$(_MTB_RECIPE__MEMREPORT_ELF_FILES))

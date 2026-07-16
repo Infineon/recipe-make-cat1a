@@ -16,8 +16,13 @@ This release of the PSOC™ 6 and XMC5000 GNU make build recipe includes complet
     * LLVM Embedded Toolchain for Arm
 
 ### What Changed?
+#### v2.8.0
+* Improved project export support for Keil uVision and IAR Embedded Workbench.
+* Added Advanced KitProg3 Programming task in VS Code export.
+* Fixed IAR Embedded Workbench export incorrectly selecting hardfp libraries for cores without FPU.
+
 #### v2.7.0
-* Added support for XMC5000 MCUs
+* Added support for XMC5000 MCUs.
 * Changed default floating-point setting to VFP_SELECT=hardfp for IAR Embedded Workbench exports.
 * Enhanced project export for uVision and IAR Embedded Workbench with improved configuration handling.
 * Improved memory utilization reporting.
@@ -131,7 +136,7 @@ NOTE: This requires the IAR System lock functions to be defined. Implementations
 * Initial release supporting build/program/debug on gcc/iar/armv6 toolchains
 
 ### Product/Asset Specific Instructions
-Builds require that the ModusToolbox tools be installed on your machine. This comes with the ModusToolbox install. On Windows machines, it is recommended that CLI builds be executed using the Cygwin.bat located in ModusToolBox/tools\_x.y/modus-shell install directory. This guarantees a consistent shell environment for your builds.
+Builds require that the ModusToolbox™ tools be installed on your machine. This comes with the ModusToolbox™ install. On Windows machines, it is recommended that CLI builds be executed using the Cygwin.bat located in ModusToolBox/tools\_x.y/modus-shell install directory. This guarantees a consistent shell environment for your builds.
 
 To list the build options, run the "help" target by typing "make help" in CLI. For a verbose documentation on a specific subject type "make help CY\_HELP={variable/target}", where "variable" or "target" is one of the listed make variables or targets.
 
@@ -140,16 +145,15 @@ This version of the PSOC™ 6 build system was validated for compatibility with 
 
 | Software and Tools                        | Version |
 | :---                                      | :----:  |
-| ModusToolbox™ Software Environment        | 3.7     |
+| ModusToolbox™ Software Environment        | 3.8     |
 | GCC Compiler                              | 14.2.1  |
-| IAR Compiler                              | 9.70.1  |
+| IAR Compiler                              | 9.70.2  |
 | ARM Compiler                              | 6.22    |
 
 Minimum required ModusToolbox™ Software Environment: v3.4
 
 ### More information
 * [Infineon GitHub](https://github.com/Infineon)
-* [ModusToolbox](https://www.infineon.com/cms/en/design-support/tools/sdk/modustoolbox-software)
-
+* [ModusToolbox™](https://www.infineon.com/cms/en/design-support/tools/sdk/modustoolbox-software)
 ---
 Copyright (c) 2019-2026, Infineon Technologies AG, or an affiliate of Infineon Technologies AG. All rights reserved.

@@ -38,6 +38,7 @@
             "cwd": "${workspaceFolder}",
             "executable": "&&_MTB_RECIPE__CM0_CM4_ELF_FILE_APPLICATION&&",
             "servertype": "openocd",
+            "debuggerArgs": ["-l", "30"],
             "searchDir": [
                 "${workspaceFolder}",
                 "${config:modustoolbox.toolsPath}/&&_MTB_RECIPE__OPENOCD_SCRIPTS_DIR_RELATIVE&&/",

@@ -6,3 +6,4 @@ transport select &&_MTB_RECIPE__PROBE_INTERFACE&&
 source [find target/&&_MTB_RECIPE__OPEN_OCD_FILE&&]
 ${TARGET}.&&_MTB_RECIPE__OPENOCD_CORE&& configure -rtos auto -rtos-wipe-on-reset-halt 1
 &&_MTB_RECIPE__OPENOCD_MONITOR_CMDS_NAME&& sflash_restrictions 1
+&&_MTB_RECIPE__OPENOCD_PROBE_FREQUENCY_CMD&&

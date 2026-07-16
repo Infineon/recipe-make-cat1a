@@ -38,6 +38,7 @@
             "cwd": "${workspaceFolder}",
             "executable": "&&_MTB_RECIPE__CM0_CM4_ELF_FILE_APPLICATION&&",
             "servertype": "jlink",
+            "debuggerArgs": ["-l", "30"],
             "device": "&&_MTB_RECIPE__CM0_CM4_JLINK_DEVICE&&",
             "interface": "&&_MTB_RECIPE__PROBE_INTERFACE&&",
             "serialNumber": "&&_MTB_RECIPE__PROBE_SERIAL&&",
