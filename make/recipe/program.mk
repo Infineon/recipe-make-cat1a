@@ -28,6 +28,7 @@ ifeq ($(WHICHFILE),true)
 $(info Processing $(lastword $(MAKEFILE_LIST)))
 endif
 
+_MTB_RECIPE__ADVANCED_PROGRAM_SUPPORTS_JLINK:=true
 include $(MTB_TOOLS__RECIPE_DIR)/make/recipe/program_common.mk
 
 ifeq ($(_MTB_RECIPE__PROGRAM_INTERFACE_SUBDIR), JLink)
@@ -72,9 +73,14 @@ _MTB_RECIPE__OPENOCD_DEBUG_ARGS=$(_MTB_RECIPE__OPENOCD_SCRIPTS) $(_MTB_RECIPE__O
 
 _MTB_RECIPE__JLINK_DEBUG_ARGS=-if $(_MTB_RECIPE__PROBE_INTERFACE) -device $(_MTB_RECIPE__JLINK_DEVICE_CFG_DEBUG) -endian little -speed auto -port 2331 -swoport 2332 -telnetport 2333 -vd -ir -localhostonly 1 -singlerun -strict -timeout 0 -nogui
 
-# Advanced KitProg3 Programming extra arguments
+# Advanced Programming extra arguments
 ifneq (,$(findstring CY_ENABLE_XIP_PROGRAM,$(DEFINES)))
 _MTB_RECIPE__ADVANCED_PROGRAM_EXTRA_ARGS:=--qspi-enable=on --sflash-restrictions 1 --target-ap-opt "$(_MTB_RECIPE__OPENOCD_TARGET_AP)"
 else
 _MTB_RECIPE__ADVANCED_PROGRAM_EXTRA_ARGS:=--qspi-enable=off --sflash-restrictions 1 --target-ap-opt "$(_MTB_RECIPE__OPENOCD_TARGET_AP)"
+endif
+
+# For J-Link, mtb-programmer accepts the J-Link device alias in place of the MPN.
+ifeq ($(_MTB_RECIPE__PROGRAM_INTERFACE_SUBDIR),JLink)
+_MTB_RECIPE__ADVANCED_PROGRAM_MPN:=$(_MTB_RECIPE__JLINK_DEVICE_CFG_PROGRAM)
 endif

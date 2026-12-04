@@ -34,7 +34,7 @@ MTB_RECIPE__IDE_SUPPORTED:=eclipse vscode uvision5 ewarm8
 
 _MTB_RECIPE__IDE_EXPORT_INTERFACE_VERSION=interface_version_4
 _MTB_RECIPE__IDE_RECIPE_DIR:=$(MTB_TOOLS__RECIPE_DIR)/make/recipe/$(_MTB_RECIPE__IDE_EXPORT_INTERFACE_VERSION)
-ifeq ($(_MTB_RECIPE__PROGRAM_INTERFACE_SUBDIR),KitProg3)
+ifneq (,$(filter KitProg3 JLink,$(_MTB_RECIPE__PROGRAM_INTERFACE_SUBDIR)))
 _MTB_RECIPE__HIDE_ADVANCED_PROGRAM:=false
 endif
 include $(_MTB_RECIPE__IDE_RECIPE_DIR)/recipe_ide_common.mk
@@ -87,12 +87,6 @@ else
 endif
 	$(call mtb__file_append,$(_MTB_RECIPE__IDE_TEXT_DATA_FILE),&&_MTB_RECIPE__OPENOCD_CM0_RTOS_CONFIG&&=$(_MTB_RECIPE__OPENOCD_CM0_RTOS_CONFIG))
 	$(call mtb__file_append,$(_MTB_RECIPE__IDE_TEXT_DATA_FILE),&&_MTB_RECIPE__OPENOCD_CM4_RTOS_CONFIG&&=$(_MTB_RECIPE__OPENOCD_CM4_RTOS_CONFIG))
-ifneq (,$(findstring CY_ENABLE_XIP_PROGRAM, $(DEFINES)))
-	$(call mtb__file_append,$(_MTB_RECIPE__IDE_TEXT_DATA_FILE),&&_MTB_RECIPE__PGMGUI_QSPI_ENABLE&&=on)
-else
-	$(call mtb__file_append,$(_MTB_RECIPE__IDE_TEXT_DATA_FILE),&&_MTB_RECIPE__PGMGUI_QSPI_ENABLE&&=off)
-endif
-	$(call mtb__file_append,$(_MTB_RECIPE__IDE_TEXT_DATA_FILE),&&_MTB_RECIPE__PGMGUI_TARGET_AP&&=$(_MTB_RECIPE__OPENOCD_TARGET_AP))
 
 recipe_eclipse_meta_data_file:
 	$(call mtb__file_write,$(_MTB_RECIPE__ECLIPSE_TEMPLATE_META_DATA_FILE),UUID=&&PROJECT_UUID_$(MTB_RECIPE__CORE)&&)
@@ -100,8 +94,10 @@ recipe_eclipse_meta_data_file:
 ifneq (,$(_MTB_RECIPE__IS_MULTI_CORE_APPLICATION))
 	$(call mtb__file_append,$(_MTB_RECIPE__ECLIPSE_TEMPLATE_META_DATA_FILE),APPLICATION_UUID=&&APPLICATION_UUID&&)
 ifneq (,$(_MTB_RECIPE__IS_FIRST_PRJ))
-# Advanced KitProg3 programming
-	$(call mtb__file_append,$(_MTB_RECIPE__ECLIPSE_TEMPLATE_META_DATA_FILE),TEMPLATE_REPLACE=$(_MTB_RECIPE__IDE_TEMPLATE_DIR)/eclipse/Application/$(_MTB_RECIPE__PROGRAM_INTERFACE_SUBDIR)=../.mtbLaunchConfigs)
+# Advanced programming
+ifneq (,$(filter KitProg3 JLink,$(_MTB_RECIPE__PROGRAM_INTERFACE_SUBDIR)))
+	$(call mtb__file_append,$(_MTB_RECIPE__ECLIPSE_TEMPLATE_META_DATA_FILE),TEMPLATE_REPLACE=$(_MTB_RECIPE__IDE_RECIPE_DIR)/App/advanced=../.mtbLaunchConfigs)
+endif
 	$(call mtb__file_append,$(_MTB_RECIPE__ECLIPSE_TEMPLATE_META_DATA_FILE),TEMPLATE_REPLACE=$(_MTB_RECIPE__IDE_RECIPE_DIR)/App/flash/$(_MTB_RECIPE__PROGRAM_INTERFACE_SUBDIR)/multicore=../.mtbLaunchConfigs)
 	$(call mtb__file_append,$(_MTB_RECIPE__ECLIPSE_TEMPLATE_META_DATA_FILE),TEMPLATE_REPLACE=$(_MTB_RECIPE__IDE_RECIPE_DIR)/App/internal=../.mtbLaunchConfigs)
 	$(call mtb__file_append,$(_MTB_RECIPE__ECLIPSE_TEMPLATE_META_DATA_FILE),UPDATE_APPLICATION_PREF_FILE=1)
@@ -127,8 +123,8 @@ endif
 	$(call mtb__file_append,$(_MTB_RECIPE__ECLIPSE_TEMPLATE_META_DATA_FILE),TEMPLATE_REPLACE=$(_MTB_RECIPE__IDE_RECIPE_DIR)/Proj/flash/$(_MTB_RECIPE__PROGRAM_INTERFACE_SUBDIR)/any=.mtbLaunchConfigs)
 	$(call mtb__file_append,$(_MTB_RECIPE__ECLIPSE_TEMPLATE_META_DATA_FILE),TEMPLATE_REPLACE=$(_MTB_RECIPE__IDE_RECIPE_DIR)/Proj/any=.mtbLaunchConfigs)
 endif
-ifeq ($(_MTB_RECIPE__PROGRAM_INTERFACE_SUBDIR),KitProg3)
-	$(call mtb__file_append,$(_MTB_RECIPE__ECLIPSE_TEMPLATE_META_DATA_FILE),TEMPLATE_REPLACE=$(_MTB_RECIPE__IDE_TEMPLATE_DIR)/eclipse/$(MTB_RECIPE__CORE)/KitProg3/advanced=.mtbLaunchConfigs)
+ifneq (,$(filter KitProg3 JLink,$(_MTB_RECIPE__PROGRAM_INTERFACE_SUBDIR)))
+	$(call mtb__file_append,$(_MTB_RECIPE__ECLIPSE_TEMPLATE_META_DATA_FILE),TEMPLATE_REPLACE=$(_MTB_RECIPE__IDE_RECIPE_DIR)/Proj/advanced=.mtbLaunchConfigs)
 endif
 
 .PHONY: recipe_eclipse_text_replacement_data_file recipe_eclipse_meta_data_file recipe_eclipse_regex_replacement_data_file
@@ -312,7 +308,6 @@ _MTB_RECIPE__VSCODE_CS_TASKS_JSON:=$(_MTB_RECIPE__IDE_CORE_SCRIPT_DIR)/vscode/ta
 _MTB_RECIPE__VSCODE_CS_LAUNCH_JSON:=$(_MTB_RECIPE__IDE_TEMPLATE_DIR)/vscode/CMx/$(_MTB_RECIPE__PROGRAM_INTERFACE_SUBDIR)/launch_combine_sign.json
 
 _MTB_RECIPE__ECLIPSE_COMBINE_SIGN_META_DATA_FILE=$(MTB_TOOLS__OUTPUT_CONFIG_DIR)/eclipse_combine_sign_meta_data.txt
-_MTB_RECIPE__ECLIPSE_CS_DST_BASE_NAME:=.mtbLaunchConfigs/$(_MTB_RECIPE__ECLIPSE_APPLICATION_NAME).&&MTB_COMBINE_SIGN_&&IDX&&_CONFIG_NAME&&
 
 eclipse_generate: MTB_CORE__EXPORT_CMDLINE += -metadata $(_MTB_RECIPE__ECLIPSE_COMBINE_SIGN_META_DATA_FILE)
 eclipse_generate: recipe_eclipse_combine_sign_meta

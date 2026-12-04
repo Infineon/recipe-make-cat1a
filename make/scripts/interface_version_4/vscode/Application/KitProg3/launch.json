@@ -103,7 +103,10 @@
                             "postStartSessionCommands": [
                                 "tb main",//PSoC6 Only//
                                 "continue"
-                            ]
+                            ],
+                            "liveWatch": {
+                                "enabled": false
+                            }
                         }
                     }
                 ]

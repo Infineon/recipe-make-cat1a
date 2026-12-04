@@ -52,6 +52,11 @@ _MTB_RECIPE__ECLIPSE_COMMON_REGEX_DATA_FILE=$(MTB_TOOLS__OUTPUT_CONFIG_DIR)/reci
 # Redefine in specific recipe if needed (e.g. for external memory erase support).
 _MTB_RECIPE__VSCODE_TASKS_ERASE_MEMORIES_SUPPORTED?=internal
 
+# Allow combiner-signer users to set APPNAME as the 'project' property. Keep _MTB_RECIPE__IDE_PRJ_DIR_NAME for BWC
+ifeq ($(MTB_COMBINE_SIGN_$(_MTB_RECIPE__IDE_PRJ_DIR_NAME)_HEX_FILES),)
+MTB_COMBINE_SIGN_$(_MTB_RECIPE__IDE_PRJ_DIR_NAME)_HEX_FILES:=$(MTB_COMBINE_SIGN_$(APPNAME)_HEX_FILES)
+endif
+
 ##############################################
 # VSCode
 ##############################################
@@ -60,11 +65,22 @@ _MTB_RECIPE__VSCODE_HEX_FILE_APPLICATION:=$(_MTB_RECIPE__IDE_COMBINED_HEX_RELATI
 _MTB_RECIPE__VSCODE_ELF_FILE_APPLICATION:=$(_MTB_RECIPE__IDE_BUILD_APPLICATION_PATH_RELATIVE)/$(APPNAME).$(MTB_RECIPE__SUFFIX_TARGET)
 _MTB_RECIPE__VSCODE_HEX_FILE:=$(_MTB_RECIPE__IDE_BUILD_PATH_RELATIVE)/$(APPNAME).$(MTB_RECIPE__SUFFIX_PROGRAM)
 _MTB_RECIPE__VSCODE_ELF_FILE:=$(_MTB_RECIPE__IDE_BUILD_PATH_RELATIVE)/$(APPNAME).$(MTB_RECIPE__SUFFIX_TARGET)
-# Default: hide the Advanced KitProg3 Programming task. Recipes that support it override to false.
+# Default: hide the Advanced Programming task. Recipes that support it override to false.
 _MTB_RECIPE__HIDE_ADVANCED_PROGRAM?=true
 # For multi-project applications, call advanced_program in the first project directory.
 ifneq (,$(_MTB_RECIPE__IS_MULTI_CORE_APPLICATION))
 _MTB_RECIPE__ADVANCED_PROGRAM_MAKE_CMD:=-C $(_MTB_RECIPE__IDE_PRJ_DIR_NAME) advanced_program MTB_APPLICATION_SUBPROJECTS=\"$(MTB_APPLICATION_SUBPROJECTS)\"
+endif
+_MTB_RECIPE__ADVANCED_PROGRAM_MAKE_CMD?=advanced_program
+
+# Eclipse variant of the advanced_program make command. Unlike the VS Code variant,
+# this does NOT include -C because Eclipse's ${cy_prj_path} already resolves to the
+# first sub-project directory (not the application root). Quotes use XML entities
+# because the value is substituted into ATTR_TOOL_ARGUMENTS of a .launch file.
+ifneq (,$(_MTB_RECIPE__IS_MULTI_CORE_APPLICATION))
+_MTB_RECIPE__ECLIPSE_ADVANCED_PROGRAM_MAKE_CMD:=advanced_program MTB_APPLICATION_SUBPROJECTS=&quot;$(MTB_APPLICATION_SUBPROJECTS)&quot;
+else
+_MTB_RECIPE__ECLIPSE_ADVANCED_PROGRAM_MAKE_CMD:=advanced_program
 endif
 ifeq ($(MTB_RECIPE__ATTACH_SERVER_TYPE),)
 MTB_RECIPE__ATTACH_SERVER_TYPE=openocd
@@ -192,6 +208,7 @@ recipe_eclipse_common_text_replacement_data_file:
 	$(call mtb__file_append,$(_MTB_RECIPE__IDE_COMMON_TEXT_DATA_FILE),&&_MTB_RECIPE__OPENOCD_BOARD&&=$(if $(_MTB_RECIPE__OPENOCD_BOARD),-c &quot;$(_MTB_RECIPE__OPENOCD_BOARD)&quot;&#13;&#10;,))
 	$(call mtb__file_append,$(_MTB_RECIPE__IDE_COMMON_TEXT_DATA_FILE),&&_MTB_RECIPE__PROBE_INTERFACE&&=$(_MTB_RECIPE__PROBE_INTERFACE))
 	$(call mtb__file_append,$(_MTB_RECIPE__IDE_COMMON_TEXT_DATA_FILE),&&_MTB_RECIPE__PROBE_SERIAL&&=$(MTB_PROBE_SERIAL))
+	$(call mtb__file_append,$(_MTB_RECIPE__IDE_COMMON_TEXT_DATA_FILE),&&_MTB_RECIPE__ECLIPSE_ADVANCED_PROGRAM_MAKE_CMD&&=$(_MTB_RECIPE__ECLIPSE_ADVANCED_PROGRAM_MAKE_CMD))
 	$(call mtb__file_append,$(_MTB_RECIPE__IDE_COMMON_TEXT_DATA_FILE),&&_MTB_RECIPE__OPENOCD_PROBE_FREQUENCY_CMD&&=$(_MTB_RECIPE__OPENOCD_PROBE_FREQUENCY))
 	$(call mtb__file_append,$(_MTB_RECIPE__IDE_COMMON_TEXT_DATA_FILE),&&_MTB_RECIPE__ECLIPSE_OPENOCD_DEBUG_MULTICORE_PRE_TARGET_COMMANDS&&=$(_MTB_RECIPE__ECLIPSE_OPENOCD_DEBUG_MULTICORE_PRE_TARGET_COMMANDS))
 	$(call mtb__file_append,$(_MTB_RECIPE__IDE_COMMON_TEXT_DATA_FILE),&&_MTB_RECIPE__ECLIPSE_OPENOCD_DEBUG_MULTICORE_POST_TARGET_COMMANDS&&=$(_MTB_RECIPE__ECLIPSE_OPENOCD_DEBUG_MULTICORE_POST_TARGET_COMMANDS))
@@ -276,9 +293,6 @@ ifneq (,$(_MTB_RECIPE__IS_LAST_PRJ))
 	$(call mtb__file_append,$(_MTB_RECIPE__IDE_COMMON_TEXT_DATA_FILE),&&_MTB_RECIPE__ADD_SYMBOL_FILE_CMD&&=)
 endif
 endif
-ifneq ($(_MTB_RECIPE__APP_HEX_FILE),)
-	$(call mtb__file_append,$(_MTB_RECIPE__IDE_COMMON_TEXT_DATA_FILE),&&_MTB_RECIPE__APP_PROG_FILE_ABS&&=$(call mtb__path_normalize,$(_MTB_RECIPE__APP_HEX_FILE)))
-endif
 
 recipe_eclipse_common_regex_replacement_data_file:
 ifeq (NONE,$(_MTB_RECIPE__ECLIPSE_JLINK_LAUNCH_GROUP_0_ACTION))
@@ -313,6 +327,12 @@ recipe_ewarm_dfp_data_file:
 
 ifneq ($(MTB_COMBINE_SIGN_$(_MTB_RECIPE__IDE_PRJ_DIR_NAME)_HEX_FILES),)
 _MTB_RECIPE__IDE_COMBINE_SIGN_TEXT_DATA_FILE=$(MTB_TOOLS__OUTPUT_CONFIG_DIR)/recipe_ide_combine_sign_text_data.txt
+
+ifneq (,$(_MTB_RECIPE__IS_MULTI_CORE_APPLICATION))
+_MTB_RECIPE__ECLIPSE_CS_DST_BASE_NAME:=.mtbLaunchConfigs/$(_MTB_RECIPE__ECLIPSE_PROJECT_NAME)
+else
+_MTB_RECIPE__ECLIPSE_CS_DST_BASE_NAME:=.mtbLaunchConfigs/$(_MTB_RECIPE__ECLIPSE_APPLICATION_NAME)
+endif
 
 eclipse_generate vscode_generate: MTB_CORE__EXPORT_CMDLINE += -textdata $(_MTB_RECIPE__IDE_COMBINE_SIGN_TEXT_DATA_FILE)
 eclipse_generate vscode_generate: recipe_ide_combine_sign_text_replacement

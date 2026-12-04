@@ -13,10 +13,17 @@ This release of the PSOC™ 6 and XMC5000 GNU make build recipe includes complet
     * GCC
     * IAR
     * ARM Compiler 6
-    * LLVM Embedded Toolchain for Arm
+    * Arm Toolchain for Embedded
 
 ### What Changed?
+#### v2.9.0
+* Added DWARF debug information for ARM assembler sources (.s and .S) in Debug configurations to enable source-level assembly debugging.
+* Changed Eclipse combiner-signer launch configuration names to no longer include the combiner-signer configuration name. Single-core projects now use the application name, and multi-core projects use the project name.
+* Renamed the Advanced KitProg3 Programming configuration to Advanced Programming and extended it to J-Link probes.
+* Fixed the VS Code Advanced Programming task terminating ModusToolbox™ Programmer when its terminal closes on macOS/Linux.
+
 #### v2.8.0
+* Updated IAR toolchain flags to stop forcing --no_dwarf4 and use the compiler default DWARF format.
 * Improved project export support for Keil uVision and IAR Embedded Workbench.
 * Added Advanced KitProg3 Programming task in VS Code export.
 * Fixed IAR Embedded Workbench export incorrectly selecting hardfp libraries for cores without FPU.
@@ -145,7 +152,7 @@ This version of the PSOC™ 6 build system was validated for compatibility with 
 
 | Software and Tools                        | Version |
 | :---                                      | :----:  |
-| ModusToolbox™ Software Environment        | 3.8     |
+| ModusToolbox™ Software Environment        | 3.9     |
 | GCC Compiler                              | 14.2.1  |
 | IAR Compiler                              | 9.70.2  |
 | ARM Compiler                              | 6.22    |

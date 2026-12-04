@@ -74,7 +74,10 @@
                             "postStartSessionCommands": [
                                 "tb main",
                                 "continue"
-                            ]
+                            ],
+                            "liveWatch": {
+                                "enabled": false
+                            }
                         }
                     }
                 ]

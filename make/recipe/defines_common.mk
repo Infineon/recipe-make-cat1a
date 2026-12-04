@@ -55,7 +55,7 @@ ifeq ($(MTB_RECIPE__CORE),CM55)
 MTB_RECIPE__VFP_SELECT_DEFAULT=hardfp
 endif
 
-ifneq ($(filter $(_MTB_RECIPE__DEVICE_DIE)_PSVP,$(DEFINES)),)
+ifneq ($(filter $(_MTB_RECIPE__DEVICE_DIE)_PSVP,$(DEFINES) $(BSP_DEFINES)),)
 _MTB_RECIPE__OPENOCD_BOARD:=set BOARD psvp
 endif
 

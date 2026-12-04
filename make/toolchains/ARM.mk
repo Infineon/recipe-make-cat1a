@@ -81,9 +81,11 @@ mtb_toolchain_ARM__elf2bin=$(MTB_TOOLCHAIN_ARM__ELF2BIN) --output $2 --bin $1
 ################################################################################
 
 # DEBUG/NDEBUG selection
+_MTB_TOOLCHAIN_ARM__AS_DEBUG_INFO_FLAG:=
 ifeq ($(CONFIG),Debug)
 _MTB_TOOLCHAIN_ARM__DEBUG_FLAG:=-DDEBUG
 _MTB_TOOLCHAIN_ARM__OPTIMIZATION:=-O1 -fno-omit-frame-pointer
+_MTB_TOOLCHAIN_ARM__AS_DEBUG_INFO_FLAG:=-g
 else
 ifeq ($(CONFIG),Release)
 _MTB_TOOLCHAIN_ARM__DEBUG_FLAG:=-DNDEBUG
@@ -195,7 +197,7 @@ _MTB_RECIPE_CMSIS__DFPU:=SP_FPU
 else ifeq ($(VFP_SELECT),softfloat)
 # Software FP
 _MTB_TOOLCHAIN_ARM__VFP_CFLAGS:=-mfloat-abi=soft
-_MTB_TOOLCHAIN_ARM__VFP_FLAGS:=--fpu=SoftVFP+FPv5-SP
+_MTB_TOOLCHAIN_ARM__VFP_FLAGS:=--fpu=SoftVFP
 _MTB_RECIPE_CMSIS__DFPU:=NO_FPU
 else
 # FPv5 FPU, softfp, single-precision only
@@ -328,6 +330,7 @@ MTB_TOOLCHAIN_ARM__CXXFLAGS:=$(MTB_TOOLCHAIN_ARM__CFLAGS) -fno-rtti -fno-excepti
 MTB_TOOLCHAIN_ARM__ASFLAGS_LC:=\
 	$(_MTB_TOOLCHAIN_ARM__FLAGS_CORE)\
 	$(_MTB_TOOLCHAIN_ARM__VFP_FLAGS)\
+	$(_MTB_TOOLCHAIN_ARM__AS_DEBUG_INFO_FLAG)\
 	--diag_suppress=1950
 
 # Command line flags for S-files
@@ -335,7 +338,8 @@ MTB_TOOLCHAIN_ARM__ASFLAGS_UC:=\
 	-c\
 	$(_MTB_TOOLCHAIN_ARM__CFLAGS_CORE)\
 	$(_MTB_TOOLCHAIN_ARM__VFP_CFLAGS)\
-	$(_MTB_TOOLCHAIN_ARM__COMMON_FLAGS)
+	$(_MTB_TOOLCHAIN_ARM__COMMON_FLAGS)\
+	$(_MTB_TOOLCHAIN_ARM__AS_DEBUG_INFO_FLAG)
 
 # Command line flags for linking
 MTB_TOOLCHAIN_ARM__LDFLAGS:=\
